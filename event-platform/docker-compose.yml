@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: event-postgres
+    environment:
+      POSTGRES_DB: event_platform
+      POSTGRES_USER: event_user
+      POSTGRES_PASSWORD: event_pass
+    ports:
+      - "55432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U event_user -d event_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - event-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      network: host
+    container_name: event-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/event_platform
+      SPRING_DATASOURCE_USERNAME: event_user
+      SPRING_DATASOURCE_PASSWORD: event_pass
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: localhost:9092
+      JWT_SECRET: ZmFrZS1zZWNyZXQta2V5LWZvci1ldmVudC1wbGF0Zm9ybS1jaGFuZ2UtbWUtaW4tcHJvZHVjdGlvbg==
+      JWT_ACCESS_EXPIRATION_MS: 900000
+      JWT_REFRESH_EXPIRATION_MS: 604800000
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      AI_PROVIDER: ${AI_PROVIDER:-openai}
+    ports:
+      - "8080:8080"
+    networks:
+      - event-net
+
+volumes:
+  postgres_data:
+
+networks:
+  event-net:
+    driver: bridge

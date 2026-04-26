@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+
+  /* Layered background:
+     1) very subtle dot grid (gives texture without noise)
+     2) faint indigo glow top-right
+     3) faint emerald glow bottom-left
+     4) soft slate-tinted base
+  */
+  background-color: #f5f6fa;
+  background-image:
+    radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+    radial-gradient(800px 500px at 95% -10%, rgba(99, 102, 241, 0.16), transparent 60%),
+    radial-gradient(700px 500px at -5% 110%, rgba(16, 185, 129, 0.12), transparent 60%);
+  background-size: 22px 22px, auto, auto;
+  background-attachment: fixed, fixed, fixed;
+  background-position: 0 0, 0 0, 0 0;
+}
+
+/* Subtle scrollbar polish */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.14); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(15, 23, 42, 0.22); }
+
+button, a { transition: all 150ms ease; }
+
+/* Cards over the textured background read better with a hint of glass + ring */
+@layer components {
+  .card-elevated {
+    @apply bg-white/95 ring-1 ring-slate-200/70 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-8px_rgba(15,23,42,0.06)];
+  }
+}
